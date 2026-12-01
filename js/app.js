@@ -21,6 +21,17 @@ async function route() {
 }
 
 async function _dispatch(path, params) {
+  // If navigating away from a watch route, close the player
+  const overlay = document.getElementById('video-overlay');
+  if (path.startsWith('/watch/')) return; // history entry only — don't re-render
+  if (overlay?.classList.contains('active')) {
+    const videoEl = document.getElementById('video-el');
+    videoEl.pause();
+    overlay.classList.remove('active');
+    videoEl.src = '';
+    document.title = 'Movies';
+  }
+
   app.innerHTML = '';
 
   document.querySelectorAll('.nav-link, .bottom-nav-item').forEach(el => {

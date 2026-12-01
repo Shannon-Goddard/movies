@@ -51,6 +51,12 @@ export function play(film) {
   _showControls();
   _saveRecent(film);
   _saveSession(film);
+  // Push a history entry so back button closes the player
+  if (!location.hash.startsWith('#/watch/')) {
+    history.pushState(null, '', `#/watch/${film.film_id}`);
+  } else {
+    history.replaceState(null, '', `#/watch/${film.film_id}`);
+  }
   document.dispatchEvent(new CustomEvent('filmchange', { detail: { film_id: film.film_id } }));
 }
 
@@ -160,11 +166,19 @@ volumeEl.addEventListener('input', e => { e.stopPropagation(); videoEl.volume = 
 
 btnClose.addEventListener('click', e => {
   e.stopPropagation();
+  _closePlayer();
+});
+
+function _closePlayer() {
   videoEl.pause();
   overlay.classList.remove('active');
   videoEl.src = '';
   document.title = 'Movies';
-});
+  // Replace history so back button doesn't re-open the player
+  if (location.hash.startsWith('#/watch/')) {
+    history.back();
+  }
+}
 
 btnFullscreen.addEventListener('click', e => {
   e.stopPropagation();
