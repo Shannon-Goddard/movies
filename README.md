@@ -91,6 +91,13 @@ The app loads `data/index.json` on first visit and caches it. Every filter and s
 
 ---
 
+## Roadmap
+
+- **Filter URL state** — write active chips into the hash (`#/?genre=western&era=classic`) so filter combos are bookmarkable, shareable, and survive a reload. Requires updating the router in `app.js` and wiring chip state to `hashchange`.
+- **Player history / Escape** — push `#/watch/<id>` when the player opens, close on `popstate`, bind Escape key so back-button and keyboard both dismiss the player.
+
+---
+
 ## Want to Scale This?
 
 The full AWS infrastructure — DynamoDB, Lambda, API Gateway — was built alongside this project and is documented in the [architecture & technical roadmap](project_architecture_technical_roadmap.md). If your catalog grows beyond ~150k rows or you need user-generated data (ratings, play counts, comments), the [AWS setup guide](aws-setup-guide.md) walks through standing up the full stack. Flip one constant in `api.js` and it's live.

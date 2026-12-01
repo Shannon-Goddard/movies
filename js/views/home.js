@@ -220,11 +220,6 @@ function _loadPaged(fetchFn, allFilms) {
   list.innerHTML = _skeletons(8);
   if (bar) bar.style.display = 'none';
 
-  setTimeout(() => {
-    const top = section.getBoundingClientRect().top + window.scrollY - 60;
-    window.scrollTo({ top, behavior: 'smooth' });
-  }, 50);
-
   let allLoaded = [];
 
   document.getElementById('btn-play-all')?.addEventListener('click', () => {
@@ -234,7 +229,15 @@ function _loadPaged(fetchFn, allFilms) {
   const scroller = new InfiniteScroll({
     listEl: list, statusEl: status, fetchFn,
     renderFn: (films, offset, data) => {
-      if (offset === 0) list.innerHTML = '';
+      if (offset === 0) {
+        list.innerHTML = '';
+        // scroll results into view after first page renders, instant on mobile
+        requestAnimationFrame(() => {
+          const top = section.getBoundingClientRect().top + window.scrollY - 70;
+          const isMobile = window.innerWidth < 640;
+          window.scrollTo({ top, behavior: isMobile ? 'instant' : 'smooth' });
+        });
+      }
       allLoaded = allLoaded.slice(0, offset).concat(films);
       list.insertAdjacentHTML('beforeend', films.map((f, i) => _filmCard(f, offset + i)).join(''));
       if (bar) {
